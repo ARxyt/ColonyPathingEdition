@@ -12,18 +12,31 @@ public class DistanceUtils {
     }
 
     /**
+     * 水平曼哈顿距离 (L1)
+     */
+    public static int manhattanDistanceHorizon(int x, int z, BlockPos pos) {
+        return Math.abs(x - pos.getX()) + Math.abs(z - pos.getZ());
+    }
+
+    public static int manhattanDistanceHorizon(BlockPos pos1, BlockPos pos2) {
+        return Math.abs(pos1.getX() - pos2.getX()) + Math.abs(pos1.getZ() - pos2.getZ());
+    }
+
+    /**
+     * 带水平轴距离衰减的Y轴距离 (L1)
+     */
+    public static double yDistanceWithHorizonDecay(double horizonDist, int y1, int y2) {
+        double yWeight = 0.2 + 20.0 / (horizonDist + 20);
+        return Math.abs(y1 - y2) * yWeight;
+    }
+
+    /**
      * 动态曼哈顿距离 (L1)
      */
     public static double manhattanDistanceV(int x, int y, int z, BlockPos pos) {
         int xzDist = Math.abs(x - pos.getX()) + Math.abs(z - pos.getZ());
         double yWeight = 0.2 + 20.0 / (xzDist + 20);
         return xzDist + Math.abs(y - pos.getY()) * yWeight;
-    }
-
-    public static double manhattanDistanceV(BlockPos pos1, BlockPos pos2) {
-        int xzDist = Math.abs(pos1.getX() - pos2.getX()) + Math.abs(pos1.getZ() - pos2.getZ());
-        double yWeight = 0.2 + 20.0 / (xzDist + 20);
-        return xzDist + Math.abs(pos1.getY() - pos2.getY()) * yWeight;
     }
 
     /**

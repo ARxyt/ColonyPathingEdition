@@ -107,6 +107,12 @@ public class CitizenAIMixin {
             return;
         }
 
+        final IState state = citizen.getCitizenAI().getState();
+        if(state instanceof NewEntityAIFlee.NewFleeStates || state.equals(CitizenAIState.FLEE)) {
+            cir.setReturnValue(state);
+            return;
+        }
+
         // Sick at hospital
         if (citizen.getCitizenData().getCitizenDiseaseHandler().isSick() && citizen.getCitizenData().getCitizenDiseaseHandler().sleepsAtHospital())
         {

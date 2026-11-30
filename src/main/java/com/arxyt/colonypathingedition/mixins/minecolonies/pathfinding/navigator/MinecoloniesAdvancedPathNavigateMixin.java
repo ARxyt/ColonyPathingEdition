@@ -648,7 +648,7 @@ public abstract class MinecoloniesAdvancedPathNavigateMixin extends AbstractAdva
                 ourEntity.zza = 0;
                 wantedPosition.set(nextX + xOffset, nextY, nextZ + zOffset);
                 double distHorizon = wantedPosition.getX() + wantedPosition.getZ() - this.mob.getX() - this.mob.getZ();
-                if (distHorizon < 0.2)
+                if (distHorizon < 0.2 )
                 {
                     if (reached != null)
                     {
@@ -665,7 +665,7 @@ public abstract class MinecoloniesAdvancedPathNavigateMixin extends AbstractAdva
                 final double diffX = Math.abs(this.mob.getX() - nextX);
                 final double diffY = this.mob.getY() - nextY;
                 final double diffZ = Math.abs(this.mob.getZ() - nextZ);
-                if (diffX < 0.4 && diffZ < 0.4 && (Math.abs(diffY - 0.2) < 0.2))
+                if (diffX < 0.3 && diffZ < 0.3 && (Math.abs(diffY - 0.2) < 0.2 || (previousNode != null && previousNode.y == thisNode.y)))
                 {
                     if (reached != null)
                     {
@@ -714,14 +714,15 @@ public abstract class MinecoloniesAdvancedPathNavigateMixin extends AbstractAdva
             }
         }
         if (!guessGoingDown && nextOnLadder && mob.getY() < thisNode.y + 1) {
-            wantedPosition.set(vec3.x + xOffset , vec3.y + 1, vec3.z + zOffset);
+            wantedPosition.set(vec3.x + xOffset , thisNode.y + 1, vec3.z + zOffset);
             this.ourEntity.getMoveControl().setWantedPosition(wantedPosition.getX(), wantedPosition.getY(), wantedPosition.getZ(), 1);
         }
         else {
             // I really don't know why, 0 works bad, should give a 0.05 offset, 0.1 or 0.2 is too much.
+            // As we not reach the end, should give a 0.2 yOffset to ensure not miss the pos to change direction.
             xOffset = -xOffset / 4;
             zOffset = -zOffset / 4;
-            wantedPosition.set(vec3.x + xOffset , vec3.y, vec3.z + zOffset);
+            wantedPosition.set(vec3.x + xOffset , thisNode.y + 0.2D, vec3.z + zOffset);
             this.ourEntity.getMoveControl().setWantedPosition(wantedPosition.getX(), wantedPosition.getY(), wantedPosition.getZ(), 1);
         }
         return true;

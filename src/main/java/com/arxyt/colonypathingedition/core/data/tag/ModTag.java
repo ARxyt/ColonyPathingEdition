@@ -15,6 +15,7 @@ public class ModTag {
     public static final TagKey<Item> MINER_MULTIPLY_ITEMS = createItemTag("miner_multiply");
 
     public static final TagKey<Block> MINER_MULTIPLY_BLOCKS = createBlockTag("miner_multiply");
+    public static final TagKey<Block> RAIDER_CAN_BREAK = createBlockTag("raider_can_break");
 
     private static TagKey<Item> createItemTag(String name) {
         return ItemTags.create(ResourceLocation.fromNamespaceAndPath(ColonyPathingEdition.MODID, name));

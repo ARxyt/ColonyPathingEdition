@@ -1,5 +1,8 @@
 package com.arxyt.colonypathingedition.api.extras;
 
+import net.minecraft.core.BlockPos;
+
 public interface BedHandlingModuleExtra {
-    abstract int getBedSize();
+    int getBedSize();
+    void addBedPos(BlockPos pos);
 }

@@ -1,0 +1,31 @@
+{
+  "branch": "minecolonies:technology",
+  "costs": [
+    {
+      "item": "minecraft:chorus_fruit",
+      "count": 1
+    },
+    {
+      "item": "minecolonies:compost",
+      "count": 1
+    }
+  ],
+  "effects": [
+    {
+      "id": "minecolonies:effects/colonypathingedition_chorus_flower",
+      "level": 1
+    }
+  ],
+  "icon": "minecraft:golden_hoe",
+  "parentResearch": "minecolonies:technology/flowerpower",
+  "requirements": [
+    {
+      "type": "minecolonies:building",
+      "building": "minecolonies:florist",
+      "level": 4
+    }
+  ],
+  "researchLevel": 3,
+  "sortOrder": 12,
+  "subtitle": "com.minecolonies.research.technology.colonypathedition_chorus_flower.subtitle"
+}

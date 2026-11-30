@@ -24,6 +24,9 @@ public final class AdditionalContants {
     public static final Set<Class<?>> JOBS_EAT_IMMEDIATELY = Set.of(JobChef.class, JobCook.class);
     public static final Set<Class<?>> JOBS_MAY_NOT_SLEEP = Set.of(AbstractJobGuard.class, JobHealer.class);
 
+    public static final String CHORUS_FRUIT_FIELD = "chorus_fruit_field";
+    public static final String CHORUS_FRUIT = "chorus_fruit";
+
     public static final String EATING_MODULE_ = "com.arxyt.colonypathingedition.core.eating.";
 
     public static final String UNSAFE_UPDATE = "com.arxyt.colonypathingedition.core.update.unstable";
@@ -41,4 +44,6 @@ public final class AdditionalContants {
     public static final String MODULE_WARN = "com.arxyt.colonypathingedition.core.module.no_such_module";
 
     public static final ResourceLocation PRECISE_FARMING = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "effects/colonypathedition_precise_farming");
+    public static final ResourceLocation PLANTATION_CHORUS_FRUIT = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "effects/colonypathingedition_plantation_chorus_fruit");
+    public static final ResourceLocation CHORUS_FLOWER = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "effects/colonypathingedition_chorus_flower");
 }

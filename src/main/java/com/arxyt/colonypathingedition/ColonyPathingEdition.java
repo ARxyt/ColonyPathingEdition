@@ -8,6 +8,7 @@ import com.arxyt.colonypathingedition.core.easycolony.event.ReadMindEvent;
 import com.arxyt.colonypathingedition.core.easycolony.event.ResurrectEvent;
 import com.arxyt.colonypathingedition.core.event.CitizenTrackingHandler;
 import com.arxyt.colonypathingedition.core.event.LargeBottleCauldronInteractions;
+import com.arxyt.colonypathingedition.core.initializer.BuildingInitializer;
 import com.arxyt.colonypathingedition.core.initializer.InteractionInitializer;
 import com.arxyt.colonypathingedition.core.minecolonies.module.BuildingModules;
 import com.arxyt.colonypathingedition.core.minecolonies.module.ModBuildingInitializer;
@@ -41,6 +42,7 @@ public class ColonyPathingEdition {
                 ModConfig.Type.COMMON,
                 PathingConfig.init(new ModConfigSpec.Builder())
         );
+        BuildingInitializer.DEFERRED_REGISTER.register(modBus);
         modBus.addListener(LinkageEvent::onFMLCommonSetup);
         modBus.addListener(ColonyPathingEdition::preInit);
         modBus.addListener(CPENetwork::register);

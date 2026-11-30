@@ -1,9 +1,12 @@
 package com.arxyt.colonypathingedition.mixins.minecolonies.pathfinding.navigator;
 
 import com.arxyt.colonypathingedition.core.config.PathingConfig;
+import com.arxyt.colonypathingedition.core.data.tag.ModTag;
 import com.arxyt.colonypathingedition.mixins.minecolonies.accessor.MinecoloniesAdvancedPathNavigateAccessor;
+import com.ldtteam.structurize.util.BlockUtils;
 import com.minecolonies.api.entity.pathfinding.IMinecoloniesNavigator;
 import com.minecolonies.api.util.BlockPosUtil;
+import com.minecolonies.api.util.DamageSourceKeys;
 import com.minecolonies.api.util.Log;
 import com.minecolonies.core.entity.citizen.EntityCitizen;
 import com.minecolonies.core.entity.pathfinding.SurfaceType;
@@ -13,6 +16,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.neoforged.fml.loading.FMLEnvironment;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,6 +28,8 @@ import org.spongepowered.asm.mixin.Unique;
 
 import java.util.Objects;
 import java.util.Random;
+
+import static com.minecolonies.api.util.BlockPosUtil.HORIZONTAL_DIRS;
 
 @Mixin(value = PathingStuckHandler.class, remap = false)
 public abstract class UnstuckMixin<NAV extends PathNavigation & IMinecoloniesNavigator> implements MinecoloniesAdvancedPathNavigateAccessor {
@@ -38,9 +46,6 @@ public abstract class UnstuckMixin<NAV extends PathNavigation & IMinecoloniesNav
     @Shadow (remap = false) private BlockPos prevDestination;
     @Shadow (remap = false) private boolean canTeleportGoal;
 
-    @Shadow (remap = false) protected abstract void placeLadders(NAV navigator);
-    @Shadow (remap = false) protected abstract void placeLeaves(NAV navigator);
-    @Shadow (remap = false) protected abstract void breakBlocks(NAV navigator);
     @Shadow (remap = false) protected abstract void resetStuckTimers();
     @Shadow (remap = false) public abstract void resetGlobalStuckTimers();
 
@@ -86,7 +91,7 @@ public abstract class UnstuckMixin<NAV extends PathNavigation & IMinecoloniesNav
             }
         }
         else{
-            stuckLevel=Math.max(stuckLevelRecorder,stuckLevel);
+            stuckLevel = Math.max(stuckLevelRecorder,stuckLevel);
             stuckLevel++;
         }
 
@@ -127,7 +132,7 @@ public abstract class UnstuckMixin<NAV extends PathNavigation & IMinecoloniesNav
 
         // 下面这两个放置和破坏基本上只有袭击者会用，后面需要调整一下算法，目前的放置和破坏都非常蠢，但是由于现在卫兵AI更蠢所以先不改。
         // Place ladders & leaves
-        if (stuckLevel >= 5 && stuckLevel <= 6)
+        if (stuckLevel >= 5 && stuckLevel <= 8)
         {
             if (canPlaceLadders && rand.nextBoolean())
             {
@@ -145,7 +150,7 @@ public abstract class UnstuckMixin<NAV extends PathNavigation & IMinecoloniesNav
             }
         }
         // break blocks
-        if (stuckLevel >= 7 && canBreakBlocks)
+        if (stuckLevel >= 9 && canBreakBlocks)
         {
             delayToNextUnstuckAction = 100;
             breakBlocks(navigator);
@@ -200,4 +205,167 @@ public abstract class UnstuckMixin<NAV extends PathNavigation & IMinecoloniesNav
         resetGlobalStuckTimers();
     }
 
+    /**
+     * Places ladders
+     *
+     * @param navigator navigator to use
+     */
+    private void placeLadders(final NAV navigator)
+    {
+        final Level world = navigator.getOurEntity().level();
+        final Mob entity = navigator.getOurEntity();
+
+        BlockPos entityPos = entity.blockPosition();
+
+        while (world.getBlockState(entityPos).getBlock() == Blocks.LADDER)
+        {
+            entityPos = entityPos.above();
+        }
+        entity.hurt(world.damageSources().source(DamageSourceKeys.STUCK_DAMAGE), 1);
+        tryPlaceLadderAt(world, entityPos);
+        tryPlaceLadderAt(world, entityPos.above());
+        tryPlaceLadderAt(world, entityPos.above(2));
+    }
+
+    /**
+     * Tries to place a ladder at the given position
+     *
+     * @param world world to use
+     * @param pos   position to set
+     */
+    private void tryPlaceLadderAt(final Level world, final BlockPos pos)
+    {
+        final BlockState state = world.getBlockState(pos);
+        if ((state.canBeReplaced() || state.isAir()) && state.getBlock() != Blocks.LADDER)
+        {
+            for (final Direction dir : HORIZONTAL_DIRS)
+            {
+                final BlockState toPlace = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, dir.getOpposite());
+                if (BlockUtils.isAnySolid(world.getBlockState(pos.relative(dir))) && toPlace.canSurvive(world, pos))
+                {
+                    world.setBlockAndUpdate(pos, toPlace);
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * Tries to place leaves
+     *
+     * @param navigator navigator to use
+     */
+    private void placeLeaves(final NAV navigator)
+    {
+        final Level world = navigator.getOurEntity().level();
+        final Mob entity = navigator.getOurEntity();
+
+        final Direction badFacing = navigator.getSafeDestination() == null
+                ? entity.getDirection().getOpposite()
+                : BlockPosUtil.getFacing(BlockPos.containing(entity.position()), navigator.getSafeDestination()).getOpposite();
+
+        for (final Direction dir : HORIZONTAL_DIRS)
+        {
+            if (dir == badFacing)
+            {
+                continue;
+            }
+
+            if (dir == badFacing.getOpposite()) {
+                for (int i = 1; i <= 3; i++)
+                {
+                    if (!tryPlaceLeaveOnPos(world, BlockPos.containing(entity.position()).below().relative(dir, i))) {
+
+                        break;
+                    }
+                }
+            }
+            else {
+                for (int i = 1; i <= 2; i++)
+                {
+                    if (!tryPlaceLeaveOnPos(world, BlockPos.containing(entity.position()).below().relative(dir, 1).relative(Direction.UP, i))) {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Places a leave block in the world
+     *
+     * @param world
+     * @param pos
+     * @return
+     */
+    private boolean tryPlaceLeaveOnPos(final Level world, final BlockPos pos)
+    {
+        if (world.isEmptyBlock(pos))
+        {
+            world.setBlockAndUpdate(pos, Blocks.ACACIA_LEAVES.defaultBlockState());
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Tries to randomly break blocks
+     *
+     * @param navigator navigator to use
+     */
+    private void breakBlocks(final NAV navigator)
+    {
+        final Level world = navigator.getOurEntity().level();
+        final Mob entity = navigator.getOurEntity();
+
+        final Direction facing =
+                navigator.getSafeDestination() == null ? entity.getDirection() : BlockPosUtil.getFacing(BlockPos.containing(entity.position()), navigator.getSafeDestination());
+
+        if (breakBlocksAhead(world, entity.blockPosition(), facing))
+        {
+            entity.hurt(world.damageSources().source(DamageSourceKeys.STUCK_DAMAGE), (float) Math.max(1, entity.getHealth() / 20.0));
+        }
+    }
+
+    private boolean breakBlocksAhead(final Level world, final BlockPos start, final Direction facing)
+    {
+        // In entity
+        if (!world.isEmptyBlock(start))
+        {
+            setAirIfPossible(world, start);
+            return true;
+        }
+
+        // Above entity
+        if (!world.isEmptyBlock(start.above(3)))
+        {
+            setAirIfPossible(world, start.above(3));
+            return true;
+        }
+
+        // Goal direction up
+        if (!world.isEmptyBlock(start.above().relative(facing)))
+        {
+            setAirIfPossible(world, start.above().relative(facing));
+            return true;
+        }
+
+        // In goal direction
+        if (!world.isEmptyBlock(start.relative(facing)))
+        {
+            setAirIfPossible(world, start.relative(facing));
+            return true;
+        }
+        return false;
+    }
+
+    private void setAirIfPossible(final Level world, final BlockPos pos)
+    {
+        final BlockState state = world.getBlockState(pos);
+        if (!state.is(ModTag.RAIDER_CAN_BREAK))
+        {
+            return;
+        }
+        world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+    }
 }

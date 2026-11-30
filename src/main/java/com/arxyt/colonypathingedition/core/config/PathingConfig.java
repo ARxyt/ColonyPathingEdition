@@ -246,25 +246,25 @@ public class PathingConfig {
                     .defineInRange("roadCostMultiplier", 0.25, 0.0, 2.0);
             DROP_COST_MULTIPLIER = builder
                     .comment("""
-                            Drop cost multiplier (default: 1.0, original:1.0)
-                            #掉落Cost乘数 (默认 : 1.0 殖民地原设置 : 1.0)#
+                            Drop cost multiplier (default: 3.0, original:1.0)
+                            #掉落Cost乘数 (默认 : 3.0 殖民地原设置 : 1.0)#
                             Notice: The base formula for falling cost has been modified from |dY|³ to |dY| ^ 4.
                             #注意:下落Cost基础公式已经从 |dY|³ 修改为 |dY| ^ 4 #""")
-                    .defineInRange("dropCostMultiplier", 1.0, 0.0, 10.0);
+                    .defineInRange("dropCostMultiplier", 3.0, 0.0, 10.0);
             builder.pop();
             builder.push("Basic Cost Definer #基础Cost定义#");
             WATER_COST_DEFINER = builder
                     .comment("Water path cost addon (default: 12.0, original:2.0) #水路Cost (默认 : 12.0 殖民地原设置 : 2.0)#")
                     .defineInRange("waterCostAddon", 12.0, 0.0, 63.0);
             JUMP_COST_DEFINER = builder
-                    .comment("Jump cost addon (default: 4.0, original:2.0) #跳跃(准确来说是非梯子爬升)Cost (默认 : 4.0 殖民地原设置 : 2.0)#")
-                    .defineInRange("jumpCostAddon", 4.0, 0.0, 63.0);
+                    .comment("Jump cost addon (default: 6.0, original:2.0) #跳跃(准确来说是非梯子爬升)Cost (默认 : 6.0 殖民地原设置 : 2.0)#")
+                    .defineInRange("jumpCostAddon", 6.0, 0.0, 63.0);
             INSHAPE_COST_DEFINER = builder
-                    .comment("In shape cost addon (default: 2.0, original:2.0) #实体方块内部行走的Cost (默认 : 2.0 殖民地原设置 : 2.0)#")
-                    .defineInRange("inShapeCostAddon", 2.0, 0.0, 63.0);
+                    .comment("In shape cost addon (default: 0.5, original:2.0) #实体方块内部行走的Cost (默认 : 0.5 殖民地原设置 : 2.0)#")
+                    .defineInRange("inShapeCostAddon", 0.5, 0.0, 63.0);
             DOORS_COST_DEFINER = builder
-                    .comment("Door and trapdoor’s cost addon (default: 3.0, original:3.0) #穿过各种\"门\"的Cost (默认 : 3.0 殖民地原设置 : 3.0)#")
-                    .defineInRange("doorsCostAddon", 3.0, 0.0, 63.0);
+                    .comment("Door and trapdoor’s cost addon (default: 1.0, original:3.0) #穿过各种\"门\"的Cost (默认 : 1.0 殖民地原设置 : 3.0)#")
+                    .defineInRange("doorsCostAddon", 1.0, 0.0, 63.0);
             DIVE_COST_DEFINER = builder
                     .comment("Dive cost addon (default: 48.0, original:4.0) #潜水(潜多了会淹死)的Cost (默认 : 48.0 殖民地原设置 : 4.0)#")
                     .defineInRange("diveCostAddon", 48.0, 0.0, 63.0);

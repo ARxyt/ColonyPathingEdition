@@ -16,8 +16,9 @@ public class PathJobPathwayMixin {
 
     @Inject(method = "computeHeuristic(III)D", at = @At("HEAD"), cancellable = true,remap = false)
     protected void computeHeuristic(int x, int y, int z, CallbackInfoReturnable<Double> cir) {
-        double heuristic = DistanceUtils.manhattanDistanceV(x, y, z, end) ;
-        cir.setReturnValue((heuristic * heuristic + 99 * heuristic) / 100);
+        final int distHorizon = DistanceUtils.manhattanDistanceHorizon(x, z, end);
+        final double distY = DistanceUtils.yDistanceWithHorizonDecay(distHorizon, y, end.getY());
+        cir.setReturnValue(distY + (distHorizon + 99) * distHorizon / 100);
     }
 }
 

@@ -191,6 +191,37 @@ public abstract class EntityCitizenMixin extends AbstractEntityCitizen {
         }
     }
 
+    /**
+     * @author ARxyt
+     * @reason some addon.
+     */
+    @Overwrite(remap = false)
+    private boolean decreaseIdleSaturation()
+    {
+        if (citizenData != null && !level().isNight() && !citizenSleepHandler.isAsleep())
+        {
+            double decrease = decreaseScale * 20;
+
+            if (citizenData.getJob() != null)
+            {
+                decrease *= citizenData.getJob().getSaturationFactor();
+            }
+
+            if (cachedActionSaturationDecrease != 0)
+            {
+                decrease += Math.min(decrease / 2.0, cachedActionSaturationDecrease);
+                cachedActionSaturationDecrease = 0;
+            }
+
+            if (citizenData.isChild())
+            {
+                decrease = decrease / 2.0;
+            }
+            citizenData.decreaseSaturation(decrease);
+        }
+        return false;
+    }
+
     @Override
     protected void playHurtSound(@NotNull DamageSource pSource) {
         if(getCitizenJobHandler() != null && getCitizenJobHandler().getColonyJob() instanceof JobNetherWorker netherWorker && netherWorker.isInNether()) {

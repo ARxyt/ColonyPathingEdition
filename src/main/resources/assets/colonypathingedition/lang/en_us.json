@@ -262,6 +262,12 @@
   "com.minecolonies.research.technology.colonypathedition_precise_farming3.name": "Intensive Cultivation III",
   "com.minecolonies.research.technology.colonypathedition_precise_farming3.subtitle": "We have pushed the land to its limits...",
   "com.minecolonies.research.effects.colonypathedition_precise_farming.description": "Farmer gain +%3$s%% crops, but harvesting will get much slower",
+  "com.minecolonies.research.technology.colonypathedition_chorus_fruit_field.name": "End Stone Farming",
+  "com.minecolonies.research.technology.colonypathedition_chorus_fruit_field.subtitle": "So I just put this flower on the end stone... and that's it?",
+  "com.minecolonies.research.effects.colonypathingedition_plantation_chorus_fruit.description": "Unlock plantation for chorus fruit",
+  "com.minecolonies.research.technology.colonypathedition_chorus_flower.name": "Strange Flowers",
+  "com.minecolonies.research.technology.colonypathedition_chorus_flower.subtitle": "I can't believe the fruit collect from the end can be fertilized to flower. Let's leave it to the plantation to study.",
+  "com.minecolonies.research.effects.colonypathingedition_chorus_flower.description": "Plantation unlock the recipe of chorus flower at level 4",
   "com.minecolonies.coremod.gui.townhall.stats.escaped": "Successfully escaped: %d",
   "com.minecolonies.coremod.gui.townhall.stats.extraRounds": "Extra exploring rounds: %d"
 }

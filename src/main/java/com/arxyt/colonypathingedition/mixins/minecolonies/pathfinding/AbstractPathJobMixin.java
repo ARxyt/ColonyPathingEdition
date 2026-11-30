@@ -61,7 +61,6 @@ public abstract class AbstractPathJobMixin{
     @Shadow(remap = false) private int visitedLevel;
     @Shadow(remap = false) private Queue<MNode> nodesToVisit;
     @Shadow(remap = false) private double maxCost;
-    @Shadow(remap = false) protected double heuristicMod;
     @Shadow(remap = false) private PathingOptions pathingOptions;
     @Shadow(remap = false) protected CachingBlockLookup cachedBlockLookup;
     @Shadow(remap = false) protected BlockPos.MutableBlockPos tempWorldPos;
@@ -234,11 +233,6 @@ public abstract class AbstractPathJobMixin{
         if (below.getBlock() instanceof ShingleBlock || below.getBlock() instanceof ShingleSlabBlock)
         {
             cost += shingleCost;
-        }
-
-        if (state.getBlock() instanceof PanelBlock)
-        {
-            cost += 0.5;
         }
 
         if (below.getBlock() instanceof LeavesBlock)
@@ -520,7 +514,7 @@ public abstract class AbstractPathJobMixin{
                 if(dZ != 0){
                     possiblyPassing = possiblyPassing && dZ > 0 ? ShapeUtil.min(cornerState.getCollisionShape(world, cornerPos), Direction.Axis.Z) != 0 : ShapeUtil.max(cornerState.getCollisionShape(world, cornerPos), Direction.Axis.Z) != 1;
                 }
-                return possiblyPassing;
+                return !possiblyPassing;
             }
         }
         BlockPos checkPos;
@@ -531,7 +525,7 @@ public abstract class AbstractPathJobMixin{
             checkPos = new BlockPos(node.x,node.y,node.z).below();
         }
         BlockState checkState = cachedBlockLookup.getBlockState(checkPos);
-        double rawDY = 2 + ShapeUtil.getStartY(cornerState.getCollisionShape(world, tempWorldPos.set(cornerPos)), 1)-ShapeUtil.getEndY(checkState.getCollisionShape(world, tempWorldPos.set(checkPos)),0);
+        double rawDY = 2 + ShapeUtil.getStartY(cornerState.getCollisionShape(world, tempWorldPos.set(cornerPos)), 1) - ShapeUtil.getEndY(checkState.getCollisionShape(world, tempWorldPos.set(checkPos)),0);
         //目前先用着rawDY，这是对楼梯间缝隙的粗略估计，精细估计需要对缝隙进行更详细的刻画，之后再补，现在先这么用着
         return !(rawDY > 1.8);
     }
@@ -784,7 +778,7 @@ public abstract class AbstractPathJobMixin{
             maxCost = Math.min(MAX_COST, Math.ceil(nextCost));
         }
 
-        final double heuristic = computeHeuristic(nextX, nextY, nextZ) * heuristicMod;
+        final double heuristic = computeHeuristic(nextX, nextY, nextZ);
         final double cost = node.getCost() + nextCost;
 
         if (nextNode == null)
@@ -1010,7 +1004,7 @@ public abstract class AbstractPathJobMixin{
     }
 
     @Unique
-    private double modifyHeuristic(MNode nextNode, double heuristic, final BlockState state) {
+    protected double modifyHeuristic(MNode nextNode, double heuristic, final BlockState state) {
         if(heuristic <= 8) {
             return heuristic;
         }
