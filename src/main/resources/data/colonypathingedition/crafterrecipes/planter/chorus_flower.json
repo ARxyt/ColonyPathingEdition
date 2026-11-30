@@ -1,0 +1,18 @@
+{
+  "type": "recipe",
+  "crafter": "planter_crafting",
+  "inputs": [
+    {
+      "count": 1,
+      "item": "minecraft:chorus_fruit"
+    },
+    {
+      "count": 1,
+      "item": "minecolonies:compost"
+    }
+  ],
+  "intermediate": "minecraft:air",
+  "min-building-level": 4,
+  "research-id": "minecolonies:effects/colonypathingedition_chorus_flower",
+  "result": "minecraft:chorus_flower"
+}

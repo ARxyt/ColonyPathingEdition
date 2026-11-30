@@ -5,9 +5,9 @@ import com.minecolonies.api.entity.ai.statemachine.states.IAIState;
 public enum NewAIWorkerState implements IAIState {
 
     PLANTATION_PRECHECK_FIELD(false),
+    PLANTATION_GATHER_HARVESTS(false),
 
     NETHER_GATHER_REWARDS(false),
-
     NETHER_GATHER_TOOLS(false);
 
     /**

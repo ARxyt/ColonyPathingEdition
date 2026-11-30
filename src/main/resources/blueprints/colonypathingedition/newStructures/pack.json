@@ -1,0 +1,14 @@
+{
+  "icon": "logo.png",
+  "name": "Additional Structures",
+  "authors": [
+    "ARxyt"
+  ],
+  "desc": "We provide some new fields and buildings here.",
+  "mods": [
+  "structurize",
+  "minecolonies"
+  ],
+  "version": "1",
+  "pack-format": "1"
+}

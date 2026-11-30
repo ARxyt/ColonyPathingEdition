@@ -1,0 +1,33 @@
+{
+  "branch": "minecolonies:technology",
+  "costs": [
+    {
+      "type": "minecolonies:item_simple",
+      "item": "minecraft:chorus_flower",
+      "quantity": 1
+    },
+    {
+      "type": "minecolonies:item_simple",
+      "item": "minecraft:end_stone",
+      "quantity": 1
+    }
+  ],
+  "effects": [
+    {
+      "id": "minecolonies:effects/colonypathingedition_plantation_chorus_fruit",
+      "level": 1
+    }
+  ],
+  "icon": "minecraft:golden_hoe",
+  "parentResearch": "minecolonies:technology/croprotation",
+  "requirements": [
+    {
+      "type": "minecolonies:building",
+      "building": "minecolonies:plantation",
+      "level": 4
+    }
+  ],
+  "researchLevel": 4,
+  "sortOrder": 12,
+  "subtitle": "com.minecolonies.research.technology.colonypathedition_chorus_fruit_field.subtitle"
+}

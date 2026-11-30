@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import java.util.Collection;
 import java.util.List;
 
-import static com.arxyt.colonypathingedition.core.costants.AdditionalContants.PRECISE_FARMING;
+import static com.arxyt.colonypathingedition.core.costants.AdditionalContants.*;
 
 @Mixin(value = DefaultResearchProvider.class, remap = false)
 public class DefaultResearchProviderMixin {
@@ -32,10 +32,16 @@ public class DefaultResearchProviderMixin {
                 .addToList(r);
         new AbstractResearchProvider.Research(new ResourceLocation(Constants.MOD_ID, "technology/colonypathedition_precise_farming3"), TECH)
                 .addToList(r);
+        new AbstractResearchProvider.Research(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "technology/colonypathedition_chorus_fruit_field"), TECH)
+                .addToList(r);
+        new AbstractResearchProvider.Research(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "technology/colonypathedition_chorus_flower"), TECH)
+                .addToList(r);
     }
 
     @Inject(method = "getResearchEffectCollection", at = @At("TAIL"), remap = false, locals = LocalCapture.CAPTURE_FAILSOFT)
     private void addNewEffects(CallbackInfoReturnable<Collection<AbstractResearchProvider.ResearchEffect>> cir, List<AbstractResearchProvider.ResearchEffect> effects) {
         effects.add(new AbstractResearchProvider.ResearchEffect(PRECISE_FARMING).setLevels(new double[] {1, 2, 4}));
+        effects.add(new AbstractResearchProvider.ResearchEffect(PLANTATION_CHORUS_FRUIT));
+        effects.add(new AbstractResearchProvider.ResearchEffect(CHORUS_FLOWER));
     }
 }

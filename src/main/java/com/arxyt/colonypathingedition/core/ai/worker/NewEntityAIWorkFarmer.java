@@ -290,7 +290,7 @@ public class NewEntityAIWorkFarmer extends AbstractEntityAICrafting<JobFarmer, B
             worker.getCitizenData().setVisibleStatus(FARMING_ICON);
             worker.getCitizenData().setJobStatus(JobStatus.WORKING);
             rotationWithWater = ((FarmFieldExtra)farmField).isRotationWithWaterField();
-            IAIState state = checkNextWorkspaceAndState(farmField,
+            IAIState state = checkNextWorkspaceAndState(farmField, false,
                     pos -> this.newFindHarvestableSurface(pos, farmField) != null,
                     pos -> this.newFindHoeableSurface(pos, farmField) != null,
                     pos -> this.newFindPlantableSurface(pos,farmField) != null);
@@ -416,7 +416,7 @@ public class NewEntityAIWorkFarmer extends AbstractEntityAICrafting<JobFarmer, B
                 building.setPrevPos(position);
             }
 
-            IAIState state = checkNextWorkspaceAndState(farmField,
+            IAIState state = checkNextWorkspaceAndState(farmField, true,
                     pos -> this.newFindHarvestableSurface(pos, farmField) != null,
                     pos -> this.newFindHoeableSurface(pos, farmField) != null,
                     pos -> this.newFindPlantableSurface(pos,farmField) != null);
@@ -483,10 +483,10 @@ public class NewEntityAIWorkFarmer extends AbstractEntityAICrafting<JobFarmer, B
      * @param plantAble is the farmland plant able.
      * @return the work state we get on this farmland.
      */
-    private IAIState checkNextWorkspaceAndState(@NotNull final FarmField farmField, @NotNull final Predicate<BlockPos> harvestAble, @NotNull final Predicate<BlockPos> hoeAble, @NotNull final Predicate<BlockPos> plantAble)
+    private IAIState checkNextWorkspaceAndState(@NotNull final FarmField farmField,final boolean calculateNext, @NotNull final Predicate<BlockPos> harvestAble, @NotNull final Predicate<BlockPos> hoeAble, @NotNull final Predicate<BlockPos> plantAble)
     {
         BlockPos position;
-        if(building.getWorkingOffset() == null){
+        if(building.getWorkingOffset() == null || calculateNext){
             building.setWorkingOffset(nextValidCell(farmField));
         }
         while(building.getWorkingOffset() != null)

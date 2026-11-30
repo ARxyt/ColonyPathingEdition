@@ -1,6 +1,7 @@
 package com.arxyt.colonypathingedition;
 
 import com.arxyt.colonypathingedition.core.config.PathingConfig;
+import com.arxyt.colonypathingedition.core.initializer.BuildingInitializer;
 import com.arxyt.colonypathingedition.core.initializer.InteractionInitializer;
 import com.arxyt.colonypathingedition.core.minecolonies.module.BuildingModules;
 import com.arxyt.colonypathingedition.core.minecolonies.module.ModBuildingInitializer;
@@ -15,6 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.RegisterEvent;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -31,6 +33,7 @@ public class ColonyPathingEdition {
                 ModConfig.Type.COMMON,
                 PathingConfig.init(new ForgeConfigSpec.Builder())
         );
+        BuildingInitializer.DEFERRED_REGISTER.register(FMLJavaModLoadingContext.get().getModEventBus());
         LOGGER.info("Colony Pathing Edition mod loaded");
         CPENetwork.register(SpecialSeedSyncMessage.class, SpecialSeedSyncMessage::new);
 

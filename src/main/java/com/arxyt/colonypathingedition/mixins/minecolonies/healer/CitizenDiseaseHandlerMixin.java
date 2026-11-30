@@ -103,14 +103,14 @@ public abstract class CitizenDiseaseHandlerMixin implements ICitizenDiseaseHandl
      */
     @Inject(method = "update", at= @At("RETURN") ,remap = false)
     public void afterUpdate(final int tickRate, CallbackInfo cir){
-        if ( isSick() ){
+        if (isSick()){
             if(this.sickTime < 0){
                 this.sickTime = 0;
             }
             int lastTime = this.sickTime - PathingConfig.HEAL_START.get() * 20;
             this.sickTime += tickRate;
             if(citizenData.getEntity().isPresent()) {
-                if (lastTime >= 0 && citizenData.getEntity().get().getRandom().nextInt( PathingConfig.HEAL_DURATION.get() * 20 - lastTime) < tickRate) {
+                if (lastTime >= 0 && citizenData.getEntity().get().getRandom().nextInt(Math.max(tickRate, PathingConfig.HEAL_DURATION.get() * 20 - lastTime)) < tickRate) {
                     cure();
                 }
             }

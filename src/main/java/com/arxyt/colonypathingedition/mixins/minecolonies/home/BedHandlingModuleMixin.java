@@ -16,7 +16,12 @@ public class BedHandlingModuleMixin implements BedHandlingModuleExtra {
 
     @Final @Shadow(remap = false) private @NotNull Set<BlockPos> bedList;
 
-    @Unique public int getBedSize(){
+    @Unique public int getBedSize() {
         return bedList.size();
+    }
+
+
+    @Unique public void addBedPos(BlockPos pos) {
+        bedList.add(pos);
     }
 }

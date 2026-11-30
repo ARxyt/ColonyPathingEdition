@@ -287,8 +287,8 @@ public abstract class EntityAIStructureBuilderMixin extends AbstractEntityAIStru
      */
     @Inject(at = @At("RETURN"),method = "sendCompletionMessage", remap = false)
     protected void pickUpAfterSendCompletionMessage(final IWorkOrder wo, CallbackInfo ci) {
-        if(wo.getColony() != null) {
-            final IRegisteredStructureManager buildingManager = wo.getColony().getServerBuildingManager();
+        if(job.getColony() != null) {
+            final IRegisteredStructureManager buildingManager = job.getColony().getServerBuildingManager();
             final IBuilding building = buildingManager.getBuilding(wo.getLocation());
             if(building != null && building.hasModule(BED)) {
                 BedHandlingModule module = building.getModule(BED);

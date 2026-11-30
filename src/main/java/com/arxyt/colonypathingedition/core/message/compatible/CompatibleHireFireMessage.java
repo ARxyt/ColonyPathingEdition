@@ -4,7 +4,6 @@ import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.colony.buildings.modules.IAssignsCitizen;
-import com.minecolonies.api.colony.buildings.modules.IAssignsJob;
 import com.minecolonies.api.colony.buildings.modules.IBuildingModule;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.core.network.messages.server.AbstractBuildingServerMessage;
@@ -96,9 +95,9 @@ public class CompatibleHireFireMessage extends AbstractBuildingServerMessage<IBu
     {
         IBuildingModule targetModule = building.getModule(moduleId);
         if(targetModule == null || !Objects.equals(targetModule.getProducer().key, moduleKey)) {
-            targetModule = building.getModule(IAssignsJob.class, module -> Objects.equals(module.getProducer().key, moduleKey));
+            targetModule = building.getModule(IAssignsCitizen.class, module -> Objects.equals(module.getProducer().key, moduleKey));
         }
-        if (targetModule instanceof IAssignsJob module)
+        if (targetModule instanceof IAssignsCitizen module)
         {
             final ICitizenData citizen = colony.getCitizenManager().getCivilian(citizenID);
             citizen.setPaused(false);

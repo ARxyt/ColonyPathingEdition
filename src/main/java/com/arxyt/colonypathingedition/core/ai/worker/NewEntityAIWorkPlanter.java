@@ -1,5 +1,6 @@
 package com.arxyt.colonypathingedition.core.ai.worker;
 
+import com.arxyt.colonypathingedition.core.util.DistanceUtils;
 import com.ldtteam.structurize.util.BlockUtils;
 import com.minecolonies.api.colony.buildingextensions.IBuildingExtension;
 import com.minecolonies.api.colony.buildingextensions.plantation.IPlantationModule;
@@ -14,6 +15,10 @@ import com.minecolonies.api.entity.ai.statemachine.AITarget;
 import com.minecolonies.api.entity.ai.statemachine.states.AIWorkerState;
 import com.minecolonies.api.entity.ai.statemachine.states.IAIState;
 import com.minecolonies.api.entity.citizen.VisibleCitizenStatus;
+import com.minecolonies.api.equipment.ModEquipmentTypes;
+import com.minecolonies.api.equipment.registry.EquipmentTypeEntry;
+import com.minecolonies.api.inventory.InventoryCitizen;
+import com.minecolonies.api.util.BlockPosUtil;
 import com.minecolonies.api.util.InventoryUtils;
 import com.minecolonies.api.util.Tuple;
 import com.minecolonies.api.util.constant.TypeConstants;
@@ -24,19 +29,25 @@ import com.minecolonies.core.colony.buildings.workerbuildings.BuildingPlantation
 import com.minecolonies.core.colony.interactionhandling.StandardInteraction;
 import com.minecolonies.core.colony.jobs.JobPlanter;
 import com.minecolonies.core.entity.ai.workers.crafting.AbstractEntityAICrafting;
+import com.minecolonies.core.entity.pathfinding.pathresults.PathResult;
 import com.minecolonies.core.util.citizenutils.CitizenItemUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
-import static com.arxyt.colonypathingedition.core.costants.AdditionalContants.STUCK_DELAY;
-import static com.arxyt.colonypathingedition.core.costants.AdditionalContants.WALKING_DELAY;
+import static com.arxyt.colonypathingedition.core.costants.AdditionalContants.*;
+import static com.arxyt.colonypathingedition.core.costants.AdditionalContants.IMMEDIATELY_DELAY;
+import static com.arxyt.colonypathingedition.core.costants.states.NewAIWorkerState.PLANTATION_GATHER_HARVESTS;
 import static com.minecolonies.api.entity.ai.statemachine.states.AIWorkerState.*;
 import static com.minecolonies.api.util.constant.CitizenConstants.TICKS_20;
 import static com.minecolonies.api.util.constant.StatisticsConstants.ITEM_OBTAINED;
@@ -74,6 +85,16 @@ public class NewEntityAIWorkPlanter extends AbstractEntityAICrafting<JobPlanter,
     private AIWorkerState withSpecialReturn = START_WORKING;
 
     /**
+     * If we should ignore distance to target.
+     */
+    private int timeOutWalking = 0;
+
+    /**
+     * If we had collected surrounding items.
+     */
+    private boolean hasGatheredHarvests = false;
+
+    /**
      * Constructor for the planter.
      *
      * @param job a planter job to use.
@@ -82,11 +103,12 @@ public class NewEntityAIWorkPlanter extends AbstractEntityAICrafting<JobPlanter,
     {
         super(job);
         super.registerTargets(
-                new AITarget(PREPARING, this::prepare, 1),
-                new AITarget(PLANTATION_PICK_FIELD, this::pickField, 1),
-                new AITarget(PLANTATION_DECIDE_FIELD_WORK, this::decideFieldWork, 1),
-                new AITarget(PLANTATION_WORK_FIELD, this::workField, 1),
-                new AITarget(PLANTATION_RETURN_TO_BUILDING, this::returnToBuilding, 1));
+                new AITarget(PREPARING, this::prepare, IMMEDIATELY_DELAY),
+                new AITarget(PLANTATION_PICK_FIELD, this::pickField, IMMEDIATELY_DELAY),
+                new AITarget(PLANTATION_DECIDE_FIELD_WORK, this::decideFieldWork, IMMEDIATELY_DELAY),
+                new AITarget(PLANTATION_WORK_FIELD, this::workField, IMMEDIATELY_DELAY),
+                new AITarget(PLANTATION_RETURN_TO_BUILDING, this::returnToBuilding, IMMEDIATELY_DELAY),
+                new AITarget(PLANTATION_GATHER_HARVESTS, this::gatherHarvests, WALKING_DELAY));
         worker.setCanPickUpLoot(true);
     }
 
@@ -180,6 +202,16 @@ public class NewEntityAIWorkPlanter extends AbstractEntityAICrafting<JobPlanter,
         return PLANTATION_WORK_FIELD;
     }
 
+    private boolean reachSafePosToWork(BlockPos pos) {
+        if (walkToSafePos(pos) || timeOutWalking >= DistanceUtils.dist(worker.blockPosition(), pos) * 5) {
+            return true;
+        }
+        timeOutWalking ++;
+        PathResult<?> navigator = worker.getNavigation().getPathResult();
+        return (navigator == null || navigator.isDone()) && worker.getY() < pos.getY() && BlockPosUtil.distSqr(pos, worker.getBlockX(), pos.getY(), worker.getBlockZ()) < 4 * 4;
+    }
+
+
     /**
      * Start moving the AI towards a specific field and decide what to do on this field.
      *
@@ -188,13 +220,14 @@ public class NewEntityAIWorkPlanter extends AbstractEntityAICrafting<JobPlanter,
     private IAIState workField()
     {
         IPlantationModule planterModule = activeModuleResult.getModule();
-        if (!Objects.isNull(activeModuleResult.getActionPosition()) && !walkToSafePos(planterModule.getPositionToWalkTo(world, activeModuleResult.getActionPosition())))
+        if (activeModuleResult.getActionPosition() != null && !reachSafePosToWork(planterModule.getPositionToWalkTo(world, activeModuleResult.getActionPosition())))
         {
             setDelay(WALKING_DELAY);
             return PLANTATION_WORK_FIELD;
         }
 
-        NewEntityAIWorkPlanter.ActionHandlerResult handlerResult = switch (activeModuleResult.getAction())
+        final IPlantationModule.ActionToPerform action = activeModuleResult.getAction();
+        ActionHandlerResult handlerResult = switch (action)
         {
             case NONE -> NewEntityAIWorkPlanter.ActionHandlerResult.FINISHED;
             case PLANT -> handlePlantingAction();
@@ -206,6 +239,13 @@ public class NewEntityAIWorkPlanter extends AbstractEntityAICrafting<JobPlanter,
         if (handlerResult.equals(NewEntityAIWorkPlanter.ActionHandlerResult.FINISHED))
         {
             CitizenItemUtils.removeHeldItem(worker);
+
+            if(action == IPlantationModule.ActionToPerform.HARVEST && !hasGatheredHarvests) {
+                hasGatheredHarvests = true;
+                setDelay(WALKING_DELAY);
+                return PLANTATION_GATHER_HARVESTS;
+            }
+            hasGatheredHarvests = false;
 
             if (activeModuleResult.getAction().increasesActionCount())
             {
@@ -225,17 +265,42 @@ public class NewEntityAIWorkPlanter extends AbstractEntityAICrafting<JobPlanter,
 
                 result = PLANTATION_PICK_FIELD;
             }
-
+            timeOutWalking = 0;
             activeModuleResult = null;
             return result;
         }
         else if (handlerResult.equals(NewEntityAIWorkPlanter.ActionHandlerResult.NEEDS_ITEM))
         {
             activeModuleResult = null;
+            timeOutWalking = 0;
             return PLANTATION_RETURN_TO_BUILDING;
         }
 
         return PLANTATION_WORK_FIELD;
+    }
+
+    private IAIState gatherHarvests()
+    {
+        List<ItemEntity> itemEntityList = searchForItemEntity(new AABB(worker.blockPosition())
+                .expandTowards(8, RANGE_VERTICAL_PICKUP * 4, 8)
+                .expandTowards(-8, -RANGE_VERTICAL_PICKUP, -8));
+        if (itemEntityList != null && !itemEntityList.isEmpty())
+        {
+            for (ItemEntity item: itemEntityList) {
+                item.absMoveTo(worker.getBlockX() + 0.5d,worker.getBlockY(),worker.getBlockZ() + 0.5d);
+            }
+        }
+        return PLANTATION_WORK_FIELD;
+    }
+
+    public List<ItemEntity> searchForItemEntity(final AABB boundingBox)
+    {
+        return  world.getEntitiesOfClass(ItemEntity.class, boundingBox)
+                .stream()
+                .filter(item -> item != null && item.isAlive() &&
+                        (!item.getPersistentData().contains("PreventRemoteMovement") || !item.getPersistentData().getBoolean("PreventRemoteMovement")) &&
+                        isItemWorthPickingUp(item.getItem()))
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -377,6 +442,41 @@ public class NewEntityAIWorkPlanter extends AbstractEntityAICrafting<JobPlanter,
             return mineResult ? NewEntityAIWorkPlanter.ActionHandlerResult.FINISHED : NewEntityAIWorkPlanter.ActionHandlerResult.BUSY;
         }
         return NewEntityAIWorkPlanter.ActionHandlerResult.FINISHED;
+    }
+
+    @Override
+    public boolean holdEfficientTool(@NotNull final BlockState target, final BlockPos pos)
+    {
+        if (ModEquipmentTypes.shears.get().equals(activeModuleResult.getModule().getRequiredTool()))
+        {
+            int shearsSlot = getShears();
+            if (shearsSlot != -1) {
+                CitizenItemUtils.setHeldItem(worker, InteractionHand.MAIN_HAND, shearsSlot);
+                return true;
+            }
+            checkForToolOrWeapon(ModEquipmentTypes.shears.get());
+            return false;
+        }
+        return super.holdEfficientTool(target, pos);
+    }
+
+    protected int getShears()
+    {
+        final EquipmentTypeEntry toolType = ModEquipmentTypes.shears.get();
+
+        @NotNull final InventoryCitizen inventory = worker.getInventoryCitizen();
+
+        for (int i = 0; i < worker.getInventoryCitizen().getSlots(); i++)
+        {
+            final ItemStack item = inventory.getStackInSlot(i);
+            final int level = toolType.getMiningLevel(item);
+
+            if (level > -1)
+            {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /**

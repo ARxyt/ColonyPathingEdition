@@ -4,10 +4,7 @@ import com.arxyt.colonypathingedition.api.job_specializer.JobWithAdditionalHireC
 import com.arxyt.colonypathingedition.core.config.PathingConfig;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.IColony;
-import com.minecolonies.api.colony.buildings.modules.IAssignsJob;
-import com.minecolonies.api.colony.buildings.modules.IBuildingEventsModule;
-import com.minecolonies.api.colony.buildings.modules.IPersistentModule;
-import com.minecolonies.api.colony.buildings.modules.ITickingModule;
+import com.minecolonies.api.colony.buildings.modules.*;
 import com.minecolonies.api.colony.jobs.IJob;
 import com.minecolonies.api.colony.jobs.ModJobs;
 import com.minecolonies.core.colony.buildings.modules.AbstractAssignedCitizenModule;
@@ -23,14 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.ArrayList;
 
 @Mixin(value = CourierAssignmentModule.class, remap = false)
-public abstract class CourierAssignmentModuleMixin extends AbstractAssignedCitizenModule implements IAssignsJob, IBuildingEventsModule, ITickingModule, IPersistentModule {
+public abstract class CourierAssignmentModuleMixin extends AbstractAssignedCitizenModule implements IAssignsCitizen, IBuildingEventsModule, ITickingModule, IPersistentModule {
     @Unique final private double moduleMaxMultiplier = PathingConfig.WAREHOUSE_ASSIGN_MULTIPLIER.get();
 
     @Override
     public void onColonyTick(@NotNull final IColony colony)
     {
         // If we have no active worker, grab one from the Colony
-        if (!isFull() && BuildingUtils.canAutoHire(building, getHiringMode(), getJobEntry()))
+        if (!isFull() && BuildingUtils.canAutoHire(building, getHiringMode(), ModJobs.delivery.get()))
         {
             for (final ICitizenData data : colony.getCitizenManager().getCitizens())
             {

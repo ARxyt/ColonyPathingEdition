@@ -226,6 +226,12 @@
   "com.minecolonies.research.technology.colonypathedition_precise_farming3.name": "精耕细作 III",
   "com.minecolonies.research.technology.colonypathedition_precise_farming3.subtitle": "看来作物的潜能已经被我们榨干了……",
   "com.minecolonies.research.effects.colonypathedition_precise_farming.description": "农夫收获 +%3$s%%作物，但收获作物的时间将会更久",
+  "com.minecolonies.research.technology.colonypathedition_chorus_fruit_field.name": "末地种植术",
+  "com.minecolonies.research.technology.colonypathedition_chorus_fruit_field.subtitle": "所以其实只需要把这花放到末地石上……这就可以了是吗？",
+  "com.minecolonies.research.effects.colonypathingedition_plantation_chorus_fruit.description": "解锁紫颂果种植园",
+  "com.minecolonies.research.technology.colonypathedition_chorus_flower.name": "奇怪的花花",
+  "com.minecolonies.research.technology.colonypathedition_chorus_flower.subtitle": "这些从末地采集来的果子居然能用肥料催生出花朵？我也不知道有什么用，总之交给种植园去研究吧",
+  "com.minecolonies.research.effects.colonypathingedition_chorus_flower.description": "种植园将在4级解锁紫颂花配方",
   "com.minecolonies.coremod.gui.townhall.stats.escaped": "已成功逃跑次数: %d次",
   "com.minecolonies.coremod.gui.townhall.stats.extraRounds": "已进行额外探索: %d轮"
 }

@@ -520,7 +520,7 @@ public abstract class AbstractPathJobMixin{
                 if(dZ != 0){
                     possiblyPassing = possiblyPassing && dZ > 0 ? ShapeUtil.min(cornerState.getCollisionShape(world, cornerPos), Direction.Axis.Z) != 0 : ShapeUtil.max(cornerState.getCollisionShape(world, cornerPos), Direction.Axis.Z) != 1;
                 }
-                return possiblyPassing;
+                return !possiblyPassing;
             }
         }
         BlockPos checkPos;
@@ -1025,7 +1025,7 @@ public abstract class AbstractPathJobMixin{
      * Heuristic correction function, making punishments on not reliable node, onWater or inCave.
      */
     @Unique
-    private double modifyHeuristic(MNode nextNode, double heuristic, final BlockState state) {
+    protected double modifyHeuristic(MNode nextNode, double heuristic, final BlockState state) {
         if(heuristic < 8) {
             return heuristic;
         }
